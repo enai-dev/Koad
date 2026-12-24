@@ -3,6 +3,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Groups from './pages/Groups'
 import GroupDetail from './pages/GroupDetail'
+import CreateEvent from './pages/CreateEvent'
+import EventDetail from './pages/EventDetail'
 import Profile from './pages/Profile'
 import { useAuthContext } from './context/AuthContext'
 
@@ -26,6 +28,8 @@ export const router = createBrowserRouter([
   { path: '/', element: <Protected><Groups /></Protected> },
   { path: '/groups', element: <Protected><Groups /></Protected> },
   { path: '/groups/:id', element: <Protected><GroupDetail /></Protected> },
+  { path: '/groups/:groupId/new-event', element: <Protected><CreateEvent /></Protected> },
+  { path: '/events/:id', element: <Protected><EventDetail /></Protected> },
   { path: '/profile', element: <Protected><Profile /></Protected> },
   { path: '*', element: <Navigate to="/" replace /> },
 ])
