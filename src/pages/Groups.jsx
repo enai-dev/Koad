@@ -16,7 +16,6 @@ export default function Groups() {
   async function handleCreate(e) {
     e.preventDefault()
     setMsg('')
-    console.log('USER ID EN CLIENTE:', userId)
     try {
       await createGroup.mutateAsync({ name, userId })
       setName('')
@@ -29,20 +28,43 @@ export default function Groups() {
     e.preventDefault()
     setMsg('')
     try {
-      await joinGroup.mutateAsync({ code})
+      await joinGroup.mutateAsync({ code })
       setCode('')
     } catch (e) {
       setMsg('Error: ' + e.message)
     }
   }
 
+  async function handleLogout() {
+    const { supabase } = await import('../lib/supabase')
+    await supabase.auth.signOut()
+  }
+
   return (
     <div className="p-6 max-w-md mx-auto space-y-6">
-      <h1 className="text-2xl font-bold">Grupos</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">Grupos</h1>
+        <div className="flex gap-2">
+          <Link
+            to="/profile"
+            className="text-sm px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500"
+          >
+            Perfil
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="text-sm px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500"
+          >
+            Salir
+          </button>
+        </div>
+      </div>
 
       <div className="space-y-2">
         {isLoading && <p className="text-neutral-500">Cargando...</p>}
-        {groups?.length === 0 && <p className="text-neutral-500">No estás en ningún grupo todavía.</p>}
+        {groups?.length === 0 && (
+          <p className="text-neutral-500">No estás en ningún grupo todavía.</p>
+        )}
         {groups?.map((g) => (
           <Link
             key={g.id}

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
+import { sendPush } from '../lib/notify'
 
 export function useEvents(groupId) {
   return useQuery({
@@ -50,6 +51,35 @@ export function useCreateEvent() {
         .select()
         .single()
       if (error) throw error
+
+      // Notificar a los demás miembros del grupo
+      try {
+        const { data: members } = await supabase
+          .from('group_members')
+          .select('user_id')
+          .eq('group_id', groupId)
+
+        const userIds = (members || [])
+          .map((m) => m.user_id)
+          .filter((id) => id !== userId)
+
+        if (userIds.length > 0) {
+          const dateStr = new Date(startsAt).toLocaleString('es-ES', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+          await sendPush({
+            userIds,
+            title: `Nuevo plan: ${title}`,
+            body: `${location ? location + ' · ' : ''}${dateStr}`,
+            url: `/events/${data.id}`,
+            tag: `event-${data.id}`,
+          })
+        }
+      } catch (notifyErr) {
+        console.warn('Error notificando nuevo plan:', notifyErr)
+      }
+
       return data
     },
     onSuccess: (_data, vars) => {
@@ -89,6 +119,31 @@ export function useCancelEvent() {
         .select()
         .single()
       if (error) throw error
+
+      // Notificar a los demás miembros del grupo
+      try {
+        const { data: members } = await supabase
+          .from('group_members')
+          .select('user_id')
+          .eq('group_id', data.group_id)
+
+        const userIds = (members || [])
+          .map((m) => m.user_id)
+          .filter((id) => id !== data.created_by)
+
+        if (userIds.length > 0) {
+          await sendPush({
+            userIds,
+            title: `Plan cancelado: ${data.title}`,
+            body: 'El organizador ha cancelado este plan',
+            url: `/events/${data.id}`,
+            tag: `event-${data.id}-cancelled`,
+          })
+        }
+      } catch (notifyErr) {
+        console.warn('Error notificando cancelación:', notifyErr)
+      }
+
       return data
     },
     onSuccess: (data) => {
