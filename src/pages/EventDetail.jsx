@@ -44,7 +44,7 @@ export default function EventDetail() {
   const pending = members.filter((m) => !responses.some((r) => r.user_id === m.id))
 
   return (
-    <div className="p-6 max-w-md mx-auto space-y-4">
+    <div className="px-6 py-10 max-w-md mx-aut space-y-4">
       <Link to={`/groups/${event.group_id}`} className="text-sm text-neutral-400">← Volver al grupo</Link>
 
       <div className="space-y-1">

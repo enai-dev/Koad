@@ -18,7 +18,7 @@ export default function GroupDetail() {
   const past = events.filter((e) => new Date(e.starts_at) < now || e.status === 'cancelled')
 
   return (
-    <div className="p-6 max-w-md mx-auto space-y-6">
+    <div className="px-6 py-10 max-w-md mx-aut space-y-6">
       <Link to="/groups" className="text-sm text-neutral-400">← Grupos</Link>
 
       <div>

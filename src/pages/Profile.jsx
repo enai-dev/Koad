@@ -38,7 +38,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="p-6 max-w-md mx-auto space-y-6">
+    <div className="px-6 py-10 max-w-md mx-aut space-y-6">
       <h1 className="text-2xl font-bold">Perfil</h1>
 
       <div className="flex items-center gap-4">

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext'
 import { useCreateEvent } from '../hooks/useEvents'
 
+
 export default function CreateEvent() {
   const { groupId } = useParams()
   const { session } = useAuthContext()
@@ -36,7 +37,7 @@ export default function CreateEvent() {
   }
 
   return (
-    <div className="p-6 max-w-md mx-auto space-y-4">
+    <div className="px-6 py-10 max-w-md mx-aut space-y-4">
       <h1 className="text-2xl font-bold">Nuevo plan</h1>
       <form onSubmit={handleSubmit} className="space-y-3">
         <input
