@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext'
 import { useEvent, useCancelEvent } from '../hooks/useEvents'
 import { useResponses, useSetResponse } from '../hooks/useResponses'
 import { useGroupMembers } from '../hooks/useGroups'
+import { useEventPhotos, useUploadPhotos, useDeletePhoto } from '../hooks/usePhotos'
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -12,9 +13,13 @@ export default function EventDetail() {
   const { data: event, isLoading: loadingEvent } = useEvent(id)
   const { data: responses = [] } = useResponses(id)
   const { data: members = [] } = useGroupMembers(event?.group_id)
+  const { data: photos = [], isLoading: loadingPhotos } = useEventPhotos(id)
   const setResponse = useSetResponse()
   const cancelEvent = useCancelEvent()
+  const uploadPhotos = useUploadPhotos()
+  const deletePhoto = useDeletePhoto()
   const [comment, setComment] = useState('')
+  const [uploadMsg, setUploadMsg] = useState('')
 
   const myResponse = responses.find((r) => r.user_id === userId)
 
@@ -24,6 +29,7 @@ export default function EventDetail() {
   const isOrganizer = event.created_by === userId
   const isCancelled = event.status === 'cancelled'
   const isPast = new Date(event.starts_at) < new Date()
+  const canUpload = isPast && !isCancelled && myResponse?.response === 'yes'
 
   async function handleRespond(response) {
     await setResponse.mutateAsync({
@@ -39,12 +45,30 @@ export default function EventDetail() {
     await cancelEvent.mutateAsync({ eventId: id })
   }
 
+  async function handleFiles(e) {
+    const files = Array.from(e.target.files || [])
+    if (!files.length) return
+    setUploadMsg('')
+    try {
+      await uploadPhotos.mutateAsync({ eventId: id, userId, files })
+      setUploadMsg(`Subidas ${files.length} fotos ✅`)
+    } catch (err) {
+      setUploadMsg('Error: ' + err.message)
+    }
+    e.target.value = ''
+  }
+
+  async function handleDelete(photo) {
+    if (!confirm('¿Borrar esta foto?')) return
+    await deletePhoto.mutateAsync({ photo })
+  }
+
   const yesCount = responses.filter((r) => r.response === 'yes').length
   const noCount = responses.filter((r) => r.response === 'no').length
   const pending = members.filter((m) => !responses.some((r) => r.user_id === m.id))
 
   return (
-    <div className="px-6 py-10 max-w-md mx-aut space-y-4">
+    <div className="p-6 max-w-md mx-auto space-y-4 pb-16">
       <Link to={`/groups/${event.group_id}`} className="text-sm text-neutral-400">← Volver al grupo</Link>
 
       <div className="space-y-1">
@@ -107,6 +131,7 @@ export default function EventDetail() {
         </div>
       )}
 
+      {/* ESTADO */}
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Estado</h2>
         <p className="text-sm text-neutral-400">
@@ -159,6 +184,71 @@ export default function EventDetail() {
           </div>
         )}
       </div>
+
+      {/* FOTOS */}
+      {isPast && !isCancelled && (
+        <div className="pt-4 border-t border-neutral-800 space-y-3">
+          <div className="flex justify-between items-center">
+            <h2 className="text-lg font-semibold">Fotos</h2>
+            {canUpload && (
+              <label className="text-sm px-3 py-2 rounded-lg bg-neutral-100 text-neutral-900 font-semibold cursor-pointer">
+                Subir fotos
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFiles}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+
+          {!canUpload && myResponse?.response !== 'yes' && (
+            <p className="text-xs text-neutral-500">
+              Solo quienes respondieron «Sí» pueden subir fotos. Tú puedes verlas.
+            </p>
+          )}
+
+          {uploadPhotos.isPending && (
+            <p className="text-sm text-neutral-400">Subiendo...</p>
+          )}
+          {uploadMsg && <p className="text-sm text-neutral-400">{uploadMsg}</p>}
+
+          {loadingPhotos && <p className="text-neutral-500 text-sm">Cargando fotos...</p>}
+          {!loadingPhotos && photos.length === 0 && (
+            <p className="text-neutral-500 text-sm">Aún no hay fotos de este plan.</p>
+          )}
+
+          {photos.length > 0 && (
+            <div className="grid grid-cols-2 gap-2">
+              {photos.map((p) => (
+                <div key={p.id} className="relative group rounded-xl overflow-hidden border border-neutral-800">
+                  <img
+                    src={p.url}
+                    alt=""
+                    className="w-full h-36 object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent">
+                    <p className="text-[10px] text-white/90 truncate">
+                      {p.profiles?.username}
+                    </p>
+                  </div>
+                  {p.uploaded_by === userId && (
+                    <button
+                      onClick={() => handleDelete(p)}
+                      className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-lg"
+                    >
+                      Borrar
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
