@@ -1,7 +1,11 @@
 import { useParams, Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { ArrowLeft, Plus, BarChart3, MapPin, Calendar, Users } from 'lucide-react'
 import { useGroups, useGroupMembers } from '../hooks/useGroups'
 import { useEvents } from '../hooks/useEvents'
 import { useAuthContext } from '../context/AuthContext'
+import PageContainer from '../components/PageContainer'
+import Card from '../components/ui/Card'
 
 export default function GroupDetail() {
   const { id } = useParams()
@@ -18,96 +22,125 @@ export default function GroupDetail() {
   const past = events.filter((e) => new Date(e.starts_at) < now || e.status === 'cancelled')
 
   return (
-    <div className="px-6 py-10 max-w-md mx-aut space-y-6">
-      <Link to="/groups" className="text-sm text-neutral-400">← Grupos</Link>
-
-      <div>
-        <h1 className="text-2xl font-bold">{group.name}</h1>
-        <p className="text-sm text-neutral-400">
-          Código de invitación: <span className="font-mono">{group.invite_code}</span>
-        </p>
-      </div>
-
-      <Link
-        to={`/groups/${id}/new-event`}
-        className="block text-center px-4 py-3 rounded-xl bg-neutral-100 text-neutral-900 font-semibold"
+    <PageContainer>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-6"
       >
-        + Nuevo plan
-      </Link>
-      <Link
-        to={`/groups/${id}/dump`}
-        className="block text-center px-4 py-3 rounded-xl border border-neutral-700 font-semibold"
-      >
-        Ver dump mensual
-      </Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-white transition">
+          <ArrowLeft size={16} /> Grupos
+        </Link>
 
-      <div>
-        <h2 className="text-lg font-semibold">Planes futuros</h2>
-        {loadingEvents && <p className="text-neutral-500 text-sm">Cargando...</p>}
-        {!loadingEvents && future.length === 0 && (
-          <p className="text-neutral-500 text-sm">No hay planes futuros.</p>
-        )}
-        <ul className="mt-2 space-y-2">
-          {future.map((e) => (
-            <li key={e.id}>
-              <Link
-                to={`/events/${e.id}`}
-                className="block p-3 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-neutral-600"
+        <div className="space-y-1">
+          <h1 className="text-3xl font-display font-semibold">{group.name}</h1>
+          <p className="text-sm text-neutral-400">
+            Código: <span className="font-mono text-indigo-300">{group.invite_code}</span>
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            to={`/groups/${id}/new-event`}
+            className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white font-medium text-sm shadow-lg shadow-indigo-500/20 hover:from-indigo-400 hover:to-violet-400 transition"
+          >
+            <Plus size={18} /> Nuevo plan
+          </Link>
+          <Link
+            to={`/groups/${id}/dump`}
+            className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
+          >
+            <BarChart3 size={18} /> Dump
+          </Link>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-lg font-display font-semibold">Planes futuros</h2>
+          {loadingEvents && <p className="text-neutral-500 text-sm">Cargando...</p>}
+          {!loadingEvents && future.length === 0 && (
+            <Card className="p-4 text-sm text-neutral-500">No hay planes futuros.</Card>
+          )}
+          <div className="space-y-2">
+            {future.map((e, i) => (
+              <motion.div
+                key={e.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.04 }}
               >
-                <div className="font-semibold">{e.title}</div>
-                <div className="text-xs text-neutral-400">
-                  {new Date(e.starts_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}
-                </div>
-                {e.location && <div className="text-xs text-neutral-500">📍 {e.location}</div>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {past.length > 0 && (
-        <div>
-          <h2 className="text-lg font-semibold">Planes pasados / cancelados</h2>
-          <ul className="mt-2 space-y-2">
-            {past.map((e) => (
-              <li key={e.id}>
                 <Link
                   to={`/events/${e.id}`}
-                  className="block p-3 rounded-xl bg-neutral-900/50 border border-neutral-800/50 text-neutral-400"
+                  className="block p-4 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] transition"
                 >
-                  <div className="font-semibold line-through">{e.title}</div>
-                  <div className="text-xs">
+                  <div className="font-medium text-white">{e.title}</div>
+                  <div className="flex items-center gap-2 text-xs text-neutral-400 mt-1">
+                    <Calendar size={13} />
+                    {new Date(e.starts_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </div>
+                  {e.location && (
+                    <div className="flex items-center gap-2 text-xs text-neutral-500 mt-1">
+                      <MapPin size={13} /> {e.location}
+                    </div>
+                  )}
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {past.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="text-lg font-display font-semibold">Pasados / cancelados</h2>
+            <div className="space-y-2">
+              {past.map((e) => (
+                <Link
+                  key={e.id}
+                  to={`/events/${e.id}`}
+                  className="block p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-neutral-500 hover:bg-white/[0.05] transition"
+                >
+                  <div className="font-medium line-through">{e.title}</div>
+                  <div className="text-xs mt-1">
                     {e.status === 'cancelled'
                       ? 'Cancelado'
                       : new Date(e.starts_at).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}
                   </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+              ))}
+            </div>
+          </div>
+        )}
 
-      <div>
-        <h2 className="text-lg font-semibold">Miembros</h2>
-        {loadingMembers && <p className="text-neutral-500 text-sm">Cargando...</p>}
-        <ul className="mt-2 space-y-2">
-          {members?.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-neutral-900 border border-neutral-800">
-              {m.avatar_url ? (
-                <img src={m.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-neutral-800 flex items-center justify-center text-sm">
-                  {m.username?.[0]?.toUpperCase()}
-                </div>
-              )}
-              <span>{m.username}</span>
-              {m.role === 'creator' && <span className="text-xs text-neutral-500">(creador)</span>}
-              {!m.push_enabled && <span title="Sin notificaciones">🔕</span>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-display font-semibold flex items-center gap-2">
+            <Users size={18} className="text-indigo-400" /> Miembros
+          </h2>
+          {loadingMembers && <p className="text-neutral-500 text-sm">Cargando...</p>}
+          <div className="space-y-2">
+            {members?.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10"
+              >
+                {m.avatar_url ? (
+                  <img src={m.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500/40 to-violet-500/40 flex items-center justify-center text-sm font-medium">
+                    {m.username?.[0]?.toUpperCase()}
+                  </div>
+                )}
+                <span className="text-sm">{m.username}</span>
+                {m.role === 'creator' && (
+                  <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    Creador
+                  </span>
+                )}
+                {!m.push_enabled && <span title="Sin notificaciones">🔕</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    </PageContainer>
   )
 }
