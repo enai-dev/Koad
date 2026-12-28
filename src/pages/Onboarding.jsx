@@ -69,12 +69,12 @@ export default function Onboarding() {
       <div className="w-full max-w-md space-y-6">
         <Suspense
           fallback={
-            <div className="h-64 flex items-center justify-center text-neutral-500 text-sm">
+            <div className="h-72 flex items-center justify-center text-neutral-500 text-sm">
               Cargando...
             </div>
           }
         >
-          <OnboardingScene />
+          <OnboardingScene step={step} />
         </Suspense>
 
         <AnimatePresence mode="wait">
