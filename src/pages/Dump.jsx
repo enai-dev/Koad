@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { motion } from 'framer-motion'
+import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Trophy, Ghost, XCircle, Crown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { useAuthContext } from '../context/AuthContext'
+import PageContainer from '../components/PageContainer'
+import Card from '../components/ui/Card'
 
-// Plantillas de humor aleatorias para los "premios"
 const BURNS = {
   ignorer: [
     (n) => `A ${n} hay que mandarle palomas mensajeras: las notificaciones ni las ve.`,
@@ -36,8 +38,7 @@ const BURNS = {
 
 function pickBurn(list, name) {
   if (!list || !list.length) return ''
-  const fn = list[Math.floor(Math.random() * list.length)]
-  return fn(name)
+  return list[Math.floor(Math.random() * list.length)](name)
 }
 
 function topOf(members, key, filter = () => true) {
@@ -48,7 +49,6 @@ function topOf(members, key, filter = () => true) {
 
 export default function Dump() {
   const { id: groupId } = useParams()
-  const { session } = useAuthContext()
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
@@ -87,92 +87,127 @@ export default function Dump() {
   const topIgnorer = topOf(members, 'ignored', m => m.ignored > 0)
   const topCanceller = topOf(members, 'cancelled', m => m.cancelled > 0)
 
+  const awards = [
+    topProposer?.proposed > 0 && {
+      icon: Sparkles, color: 'indigo', label: 'Alma de la fiesta',
+      name: topProposer.username, stat: `${topProposer.proposed} planes`,
+      burn: pickBurn(BURNS.proposer, topProposer.username),
+    },
+    topYes?.yes_count > 0 && {
+      icon: Trophy, color: 'emerald', label: 'MVP (más síes)',
+      name: topYes.username, stat: `${topYes.yes_count} síes`,
+      burn: pickBurn(BURNS.yes, topYes.username),
+    },
+    topNo && {
+      icon: XCircle, color: 'rose', label: 'El rey del "no"',
+      name: topNo.username, stat: `${topNo.no_count} negativas`,
+      burn: pickBurn(BURNS.no, topNo.username),
+    },
+    topIgnorer && {
+      icon: Ghost, color: 'amber', label: 'El desaparecido',
+      name: topIgnorer.username, stat: `${topIgnorer.ignored} ignorados`,
+      burn: pickBurn(BURNS.ignorer, topIgnorer.username),
+    },
+    topCanceller && {
+      icon: Crown, color: 'violet', label: 'El ilusionista',
+      name: topCanceller.username, stat: `${topCanceller.cancelled} cancelados`,
+      burn: pickBurn(BURNS.canceller, topCanceller.username),
+    },
+  ].filter(Boolean)
+
   return (
-    <div className="px-6 py-10 pb-16 max-w-md mx-auto space-y-6">
-      <Link to={`/groups/${groupId}`} className="text-sm text-neutral-400">← Volver al grupo</Link>
+    <PageContainer>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-6"
+      >
+        <Link
+          to={`/groups/${groupId}`}
+          className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-white transition"
+        >
+          <ArrowLeft size={16} /> Volver al grupo
+        </Link>
 
-      <h1 className="text-2xl font-bold">Dump del grupo</h1>
+        <div>
+          <h1 className="text-3xl font-display font-semibold">Dump mensual</h1>
+          <p className="text-sm text-neutral-400 mt-1">La radiografía de tu cuadrilla</p>
+        </div>
 
-      {/* Selector de mes */}
-      <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3">
-        <button onClick={prevMonth} className="px-3 py-1 text-neutral-300">←</button>
-        <span className="font-semibold">{monthNames[month - 1]} {year}</span>
-        <button onClick={nextMonth} className="px-3 py-1 text-neutral-300">→</button>
-      </div>
+        <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-2xl px-3 py-2.5">
+          <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-white/[0.06] transition">
+            <ChevronLeft size={18} />
+          </button>
+          <span className="font-display font-medium">
+            {monthNames[month - 1]} {year}
+          </span>
+          <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-white/[0.06] transition">
+            <ChevronRight size={18} />
+          </button>
+        </div>
 
-      {isLoading && <p className="text-neutral-500">Cargando dump...</p>}
-      {error && <p className="text-red-500 text-sm">Error: {error.message}</p>}
+        {isLoading && <p className="text-neutral-500">Cargando dump...</p>}
+        {error && <p className="text-red-400 text-sm">Error: {error.message}</p>}
 
-      {data && (
-        <>
-          <p className="text-sm text-neutral-400">
-            {data.total_active_events} planes activos en {monthNames[month - 1]}
-          </p>
+        {data && (
+          <>
+            <p className="text-sm text-neutral-400">
+              <span className="font-display font-semibold text-white">{data.total_active_events}</span> planes activos en {monthNames[month - 1]}
+            </p>
 
-          {/* Premios con tono de cuadrilla */}
-          <div className="space-y-3">
-            {topProposer && topProposer.proposed > 0 && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                <p className="text-xs uppercase text-neutral-500 mb-1">Alma de la fiesta</p>
-                <p className="font-semibold">{topProposer.username} ({topProposer.proposed} planes)</p>
-                <p className="text-sm text-neutral-400 mt-1">{pickBurn(BURNS.proposer, topProposer.username)}</p>
-              </div>
-            )}
-
-            {topYes && topYes.yes_count > 0 && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                <p className="text-xs uppercase text-neutral-500 mb-1">MVP (más síes)</p>
-                <p className="font-semibold">{topYes.username} ({topYes.yes_count} síes)</p>
-                <p className="text-sm text-neutral-400 mt-1">{pickBurn(BURNS.yes, topYes.username)}</p>
-              </div>
-            )}
-
-            {topNo && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                <p className="text-xs uppercase text-neutral-500 mb-1">El rey del "no"</p>
-                <p className="font-semibold">{topNo.username} ({topNo.no_count} negativas)</p>
-                <p className="text-sm text-neutral-400 mt-1">{pickBurn(BURNS.no, topNo.username)}</p>
-              </div>
-            )}
-
-            {topIgnorer && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                <p className="text-xs uppercase text-neutral-500 mb-1">El desaparecido</p>
-                <p className="font-semibold">{topIgnorer.username} ({topIgnorer.ignored} ignorados)</p>
-                <p className="text-sm text-neutral-400 mt-1">{pickBurn(BURNS.ignorer, topIgnorer.username)}</p>
-              </div>
-            )}
-
-            {topCanceller && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                <p className="text-xs uppercase text-neutral-500 mb-1">El ilusionista</p>
-                <p className="font-semibold">{topCanceller.username} ({topCanceller.cancelled} cancelados)</p>
-                <p className="text-sm text-neutral-400 mt-1">{pickBurn(BURNS.canceller, topCanceller.username)}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Tabla de stats */}
-          <div>
-            <h2 className="text-lg font-semibold mb-2">Todos los miembros</h2>
-            <ul className="space-y-2">
-              {members.map((m) => (
-                <li key={m.user_id} className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 text-sm">
-                  <div className="flex justify-between">
-                    <span className="font-semibold">{m.username}</span>
-                    <span className="text-neutral-500">
-                      {m.attendance_rate !== null ? `${m.attendance_rate}% asistencia` : '—'}
-                    </span>
+            <div className="space-y-3">
+              {awards.length === 0 && (
+                <Card className="p-6 text-center text-sm text-neutral-500">
+                  No hay suficientes planes este mes para repartir premios.
+                </Card>
+              )}
+              {awards.map((a, i) => (
+                <motion.div
+                  key={a.label}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="p-4 rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-xl"
+                >
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-neutral-500 mb-1">
+                    <a.icon size={14} className="text-indigo-400" /> {a.label}
                   </div>
-                  <div className="text-xs text-neutral-400 mt-1">
-                    Propuestos: {m.proposed} · Sí: {m.yes_count} · No: {m.no_count} · Ignorados: {m.ignored}
+                  <div className="font-display font-semibold text-white">
+                    {a.name} <span className="text-neutral-500 font-sans text-sm">· {a.stat}</span>
                   </div>
-                </li>
+                  <p className="text-sm text-neutral-400 mt-1">{a.burn}</p>
+                </motion.div>
               ))}
-            </ul>
-          </div>
-        </>
-      )}
-    </div>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-lg font-display font-semibold">Todos los miembros</h2>
+              <div className="space-y-2">
+                {members.map((m) => (
+                  <div
+                    key={m.user_id}
+                    className="p-4 rounded-2xl bg-white/[0.03] border border-white/10"
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium text-white">{m.username}</span>
+                      <span className="text-xs text-neutral-500">
+                        {m.attendance_rate !== null ? `${m.attendance_rate}% asistencia` : '—'}
+                      </span>
+                    </div>
+                    <div className="flex gap-3 text-xs text-neutral-400 mt-1.5">
+                      <span>Propuestos: {m.proposed}</span>
+                      <span>Sí: {m.yes_count}</span>
+                      <span>No: {m.no_count}</span>
+                      <span>Ignorados: {m.ignored}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </motion.div>
+    </PageContainer>
   )
 }
