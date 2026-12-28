@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Bell, BellOff, Camera, Save, Check } from 'lucide-react'
+import { ArrowLeft, Bell, BellOff, Camera, Save, Check, Sparkles } from 'lucide-react'
 import { useAuthContext } from '../context/AuthContext'
 import { useProfile, useUpdateProfile, useUploadAvatar } from '../hooks/useProfile'
 import { usePush } from '../hooks/usePush'
+import { useOnboarding } from '../hooks/useOnboarding'
 import PageContainer from '../components/PageContainer'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -17,6 +18,7 @@ export default function Profile() {
   const updateProfile = useUpdateProfile()
   const uploadAvatar = useUploadAvatar()
   const push = usePush()
+  const onboarding = useOnboarding()
   const [username, setUsername] = useState('')
   const [msg, setMsg] = useState('')
 
@@ -44,6 +46,11 @@ export default function Profile() {
     }
   }
 
+  function handleResetOnboarding() {
+    onboarding.reset()
+    window.location.href = '/onboarding'
+  }
+
   return (
     <PageContainer>
       <motion.div
@@ -52,7 +59,10 @@ export default function Profile() {
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-white transition">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-white transition"
+        >
           <ArrowLeft size={16} /> Grupos
         </Link>
 
@@ -62,7 +72,11 @@ export default function Profile() {
           <div className="flex items-center gap-4">
             <div className="relative">
               {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt="" className="w-20 h-20 rounded-2xl object-cover border border-white/10" />
+                <img
+                  src={profile.avatar_url}
+                  alt=""
+                  className="w-20 h-20 rounded-2xl object-cover border border-white/10"
+                />
               ) : (
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500/40 to-violet-500/40 border border-white/10 flex items-center justify-center text-2xl font-display">
                   {profile.username?.[0]?.toUpperCase()}
@@ -91,7 +105,11 @@ export default function Profile() {
 
         <Card className="p-6 space-y-4">
           <h2 className="text-lg font-display font-semibold flex items-center gap-2">
-            {push.subscribed ? <Bell size={18} className="text-green-400" /> : <BellOff size={18} className="text-neutral-400" />}
+            {push.subscribed ? (
+              <Bell size={18} className="text-green-400" />
+            ) : (
+              <BellOff size={18} className="text-neutral-400" />
+            )}
             Notificaciones
           </h2>
 
@@ -120,6 +138,13 @@ export default function Profile() {
           )}
           {push.error && <p className="text-sm text-red-400">{push.error}</p>}
         </Card>
+
+        <button
+          onClick={handleResetOnboarding}
+          className="w-full flex items-center justify-center gap-2 text-xs text-neutral-500 hover:text-neutral-300 transition py-2"
+        >
+          <Sparkles size={14} /> Ver presentación de nuevo
+        </button>
       </motion.div>
     </PageContainer>
   )
