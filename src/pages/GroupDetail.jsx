@@ -34,6 +34,12 @@ export default function GroupDetail() {
       >
         + Nuevo plan
       </Link>
+      <Link
+        to={`/groups/${id}/dump`}
+        className="block text-center px-4 py-3 rounded-xl border border-neutral-700 font-semibold"
+      >
+        Ver dump mensual
+      </Link>
 
       <div>
         <h2 className="text-lg font-semibold">Planes futuros</h2>
