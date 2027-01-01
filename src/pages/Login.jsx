@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { supabase } from '../lib/supabase'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Card from '../components/ui/Card'
 import Logo from '../components/ui/Logo'
 import PageContainer from '../components/PageContainer'
-import { motion } from 'framer-motion'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
   const navigate = useNavigate()
 
   async function handleSubmit(e) {
@@ -23,6 +24,22 @@ export default function Login() {
     setLoading(false)
     if (error) return setError(error.message)
     navigate('/')
+  }
+
+  async function handleForgot() {
+    setError('')
+    setResetSent(false)
+    if (!email) {
+      setError('Escribe tu email arriba y vuelve a pulsar «Olvidé mi contraseña».')
+      return
+    }
+    setLoading(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+    setLoading(false)
+    if (error) return setError(error.message)
+    setResetSent(true)
   }
 
   return (
@@ -59,10 +76,23 @@ export default function Login() {
               required
             />
             {error && <p className="text-red-400 text-sm">{error}</p>}
+            {resetSent && (
+              <p className="text-emerald-400 text-sm">
+                Te hemos enviado un email para restablecer la contraseña. Revisa tu bandeja (y spam).
+              </p>
+            )}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
+
+          <button
+            type="button"
+            onClick={handleForgot}
+            className="w-full text-center text-xs text-neutral-500 hover:text-neutral-300 transition mt-4"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
         </Card>
 
         <p className="text-sm text-neutral-500 text-center">

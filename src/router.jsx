@@ -8,6 +8,9 @@ import EventDetail from './pages/EventDetail'
 import Profile from './pages/Profile'
 import Dump from './pages/Dump'
 import Onboarding from './pages/Onboarding'
+import Txokos from './pages/Txokos'
+import TxokoDetail from './pages/TxokoDetail'
+import ResetPassword from './pages/ResetPassword'
 import { useAuthContext } from './context/AuthContext'
 import { useOnboarding } from './hooks/useOnboarding'
 
@@ -39,4 +42,7 @@ export const router = createBrowserRouter([
   { path: '/events/:id', element: <Protected><EventDetail /></Protected> },
   { path: '/profile', element: <Protected><Profile /></Protected> },
   { path: '*', element: <Navigate to="/" replace /> },
+  { path: '/groups/:groupId/txokos', element: <Protected><Txokos /></Protected> },
+  { path: '/groups/:groupId/txokos/:txokoId', element: <Protected><TxokoDetail /></Protected> },
+  { path: '/reset-password', element: <ResetPassword /> },
 ])

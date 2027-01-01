@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Plus, BarChart3, MapPin, Calendar, Users } from 'lucide-react'
+import { ArrowLeft, Plus, BarChart3, MapPin, Calendar, Users, Home } from 'lucide-react'
 import { useGroups, useGroupMembers } from '../hooks/useGroups'
 import { useEvents } from '../hooks/useEvents'
 import { useAuthContext } from '../context/AuthContext'
@@ -52,6 +52,12 @@ export default function GroupDetail() {
             className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
           >
             <BarChart3 size={18} /> Dump
+          </Link>
+          <Link
+            to={`/groups/${id}/txokos`}
+            className="col-span-2 flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
+          >
+            <Home size={18} /> Txokos
           </Link>
         </div>
 
