@@ -50,11 +50,13 @@ function topOf(members, key, filter = () => true) {
 export default function Dump() {
   const { id: groupId } = useParams()
   const now = new Date()
+  const isDumpDay = now.getDate() === 20
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['dump', groupId, year, month],
+    enabled: isDumpDay,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_group_dump', {
         p_group_id: groupId,
@@ -65,6 +67,32 @@ export default function Dump() {
       return data
     },
   })
+
+  if (!isDumpDay) {
+    return (
+      <PageContainer>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="py-16 text-center space-y-4"
+        >
+          <div className="w-16 h-16 mx-auto rounded-3xl bg-white/[0.04] border border-white/10 flex items-center justify-center">
+            <Ghost size={26} className="text-neutral-500" />
+          </div>
+          <h1 className="text-3xl font-display font-semibold">Dump bloqueado</h1>
+          <p className="text-sm text-neutral-400 max-w-xs mx-auto">
+            El dump mensual solo está disponible el día 20 de cada mes. Vuelve entonces 😉
+          </p>
+          <Link
+            to={`/groups/${groupId}`}
+            className="inline-flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300"
+          >
+            <ArrowLeft size={16} /> Volver al grupo
+          </Link>
+        </motion.div>
+      </PageContainer>
+    )
+  }
 
   const monthNames = [
     'Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -89,27 +117,27 @@ export default function Dump() {
 
   const awards = [
     topProposer?.proposed > 0 && {
-      icon: Sparkles, color: 'indigo', label: 'Alma de la fiesta',
+      icon: Sparkles, label: 'Alma de la fiesta',
       name: topProposer.username, stat: `${topProposer.proposed} planes`,
       burn: pickBurn(BURNS.proposer, topProposer.username),
     },
     topYes?.yes_count > 0 && {
-      icon: Trophy, color: 'emerald', label: 'MVP (más síes)',
+      icon: Trophy, label: 'MVP (más síes)',
       name: topYes.username, stat: `${topYes.yes_count} síes`,
       burn: pickBurn(BURNS.yes, topYes.username),
     },
     topNo && {
-      icon: XCircle, color: 'rose', label: 'El rey del "no"',
+      icon: XCircle, label: 'El rey del "no"',
       name: topNo.username, stat: `${topNo.no_count} negativas`,
       burn: pickBurn(BURNS.no, topNo.username),
     },
     topIgnorer && {
-      icon: Ghost, color: 'amber', label: 'El desaparecido',
+      icon: Ghost, label: 'El desaparecido',
       name: topIgnorer.username, stat: `${topIgnorer.ignored} ignorados`,
       burn: pickBurn(BURNS.ignorer, topIgnorer.username),
     },
     topCanceller && {
-      icon: Crown, color: 'violet', label: 'El ilusionista',
+      icon: Crown, label: 'El ilusionista',
       name: topCanceller.username, stat: `${topCanceller.cancelled} cancelados`,
       burn: pickBurn(BURNS.canceller, topCanceller.username),
     },

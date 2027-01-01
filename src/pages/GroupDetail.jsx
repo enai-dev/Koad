@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Plus, BarChart3, MapPin, Calendar, Users, Home } from 'lucide-react'
+import { ArrowLeft, Plus, BarChart3, MapPin, Calendar, Users, Home, Wallet } from 'lucide-react'
 import { useGroups, useGroupMembers } from '../hooks/useGroups'
 import { useEvents } from '../hooks/useEvents'
 import { useAuthContext } from '../context/AuthContext'
@@ -18,6 +18,7 @@ export default function GroupDetail() {
   if (!group) return <div className="p-6">Grupo no encontrado o no eres miembro.</div>
 
   const now = new Date()
+  const isDumpDay = now.getDate() === 20
   const future = events.filter((e) => new Date(e.starts_at) >= now && e.status === 'active')
   const past = events.filter((e) => new Date(e.starts_at) < now || e.status === 'cancelled')
 
@@ -47,17 +48,35 @@ export default function GroupDetail() {
           >
             <Plus size={18} /> Nuevo plan
           </Link>
-          <Link
-            to={`/groups/${id}/dump`}
-            className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
-          >
-            <BarChart3 size={18} /> Dump
-          </Link>
+
+          {isDumpDay ? (
+            <Link
+              to={`/groups/${id}/dump`}
+              className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
+            >
+              <BarChart3 size={18} /> Dump
+            </Link>
+          ) : (
+            <div
+              className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.02] border border-white/5 text-neutral-600 font-medium text-sm cursor-not-allowed"
+              title="Disponible el día 20"
+            >
+              <BarChart3 size={18} /> Dump (día 20)
+            </div>
+          )}
+
           <Link
             to={`/groups/${id}/txokos`}
-            className="col-span-2 flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
+            className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
           >
             <Home size={18} /> Txokos
+          </Link>
+
+          <Link
+            to={`/groups/${id}/expenses`}
+            className="flex items-center justify-center gap-2 px-4 py-4 rounded-2xl bg-white/[0.04] border border-white/10 text-neutral-200 font-medium text-sm hover:bg-white/[0.08] transition"
+          >
+            <Wallet size={18} /> Gastos
           </Link>
         </div>
 

@@ -11,6 +11,7 @@ import Onboarding from './pages/Onboarding'
 import Txokos from './pages/Txokos'
 import TxokoDetail from './pages/TxokoDetail'
 import ResetPassword from './pages/ResetPassword'
+import Expenses from './pages/Expenses'
 import { useAuthContext } from './context/AuthContext'
 import { useOnboarding } from './hooks/useOnboarding'
 
@@ -45,4 +46,5 @@ export const router = createBrowserRouter([
   { path: '/groups/:groupId/txokos', element: <Protected><Txokos /></Protected> },
   { path: '/groups/:groupId/txokos/:txokoId', element: <Protected><TxokoDetail /></Protected> },
   { path: '/reset-password', element: <ResetPassword /> },
+  { path: '/groups/:groupId/expenses', element: <Protected><Expenses /></Protected> },
 ])
